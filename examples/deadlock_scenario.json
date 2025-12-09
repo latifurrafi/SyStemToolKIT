@@ -1,0 +1,19 @@
+{
+  "processes": [
+    {
+      "id": "P1",
+      "holds": ["R1"],
+      "waits_for": ["R2"]
+    },
+    {
+      "id": "P2",
+      "holds": ["R2"],
+      "waits_for": ["R1"]
+    }
+  ],
+  "resources": [
+    {"id": "R1"},
+    {"id": "R2"}
+  ]
+}
+

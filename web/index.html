@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SySToolkiT - OS Toolkit Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        dark: {
+                            bg: '#0f172a',
+                            surface: '#1e293b',
+                            border: '#334155',
+                            text: '#f1f5f9',
+                            muted: '#94a3b8',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom scrollbar for dark theme */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #475569;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #64748b;
+        }
+    </style>
+</head>
+<body class="bg-slate-900 text-slate-100 min-h-screen">
+    <div class="flex h-screen overflow-hidden">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="w-64 bg-slate-800 border-r border-slate-700 flex flex-col">
+            <div class="p-6 border-b border-slate-700">
+                <h1 class="text-2xl font-bold text-white">SySToolkiT</h1>
+                <p class="text-sm text-slate-400 mt-1">OS Toolkit Dashboard</p>
+            </div>
+            <nav class="flex-1 overflow-y-auto p-4">
+                <ul class="space-y-2">
+                    <li>
+                        <button onclick="showPanel('ai-agent')" class="nav-item w-full text-left px-4 py-3 rounded-lg hover:bg-slate-700 transition-colors flex items-center space-x-3" data-panel="ai-agent">
+                            <span class="text-xl">🤖</span>
+                            <span>AI Agent</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button onclick="showPanel('port-scanner')" class="nav-item w-full text-left px-4 py-3 rounded-lg hover:bg-slate-700 transition-colors flex items-center space-x-3" data-panel="port-scanner">
+                            <span class="text-xl">🔍</span>
+                            <span>Port Scanner</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button onclick="showPanel('filesystem')" class="nav-item w-full text-left px-4 py-3 rounded-lg hover:bg-slate-700 transition-colors flex items-center space-x-3" data-panel="filesystem">
+                            <span class="text-xl">💾</span>
+                            <span>Custom File System</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button onclick="showPanel('process-monitor')" class="nav-item w-full text-left px-4 py-3 rounded-lg hover:bg-slate-700 transition-colors flex items-center space-x-3" data-panel="process-monitor">
+                            <span class="text-xl">📊</span>
+                            <span>Process Monitor</span>
+                        </button>
+                    </li>
+                    <li>
+                        <button onclick="showPanel('deadlock')" class="nav-item w-full text-left px-4 py-3 rounded-lg hover:bg-slate-700 transition-colors flex items-center space-x-3" data-panel="deadlock">
+                            <span class="text-xl">🔒</span>
+                            <span>Deadlock Detector</span>
+                        </button>
+                    </li>
+                </ul>
+            </nav>
+            <div class="p-4 border-t border-slate-700">
+                <p class="text-xs text-slate-500 text-center">v0.1.0</p>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="flex-1 overflow-y-auto bg-slate-900">
+            <!-- AI Agent Panel -->
+            <div id="panel-ai-agent" class="panel hidden p-6">
+                <div class="max-w-4xl mx-auto">
+                    <h2 class="text-3xl font-bold mb-6">AI Agent</h2>
+                    <div class="bg-slate-800 rounded-lg p-6 border border-slate-700">
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium mb-2">URL to Scrape</label>
+                            <input type="url" id="ai-url-input" placeholder="https://example.com" 
+                                class="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white">
+                        </div>
+                        <button onclick="runAIAgent()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition-colors">
+                            <span id="ai-loading" class="hidden">⏳ Running...</span>
+                            <span id="ai-button-text">Run Agent</span>
+                        </button>
+                        <div id="ai-output" class="mt-4 hidden">
+                            <label class="block text-sm font-medium mb-2">Output</label>
+                            <div class="bg-slate-900 border border-slate-700 rounded-lg p-4 min-h-[200px] max-h-[500px] overflow-y-auto">
+                                <pre id="ai-output-content" class="text-sm text-slate-300 whitespace-pre-wrap"></pre>
+                            </div>
+                        </div>
+                        <div id="ai-error" class="mt-4 hidden bg-red-900/50 border border-red-700 rounded-lg p-4">
+                            <p id="ai-error-message" class="text-red-300"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Port Scanner Panel -->
+            <div id="panel-port-scanner" class="panel hidden p-6">
+                <div class="max-w-4xl mx-auto">
+                    <h2 class="text-3xl font-bold mb-6">Port Scanner</h2>
+                    <div class="bg-slate-800 rounded-lg p-6 border border-slate-700">
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Target (IP/URL)</label>
+                                <input type="text" id="scan-target" placeholder="scanme.nmap.org" 
+                                    class="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">Start Port</label>
+                                <input type="number" id="scan-start" value="1" min="1" max="65535"
+                                    class="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium mb-2">End Port</label>
+                                <input type="number" id="scan-end" value="1024" min="1" max="65535"
+                                    class="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white">
+                            </div>
+                        </div>
+                        <button onclick="runPortScan()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition-colors mb-4">
+                            <span id="scan-loading" class="hidden">⏳ Scanning...</span>
+                            <span id="scan-button-text">Scan Ports</span>
+                        </button>
+                        <div id="scan-results" class="hidden">
+                            <h3 class="text-lg font-semibold mb-3">Scan Results</h3>
+                            <div class="bg-slate-900 border border-slate-700 rounded-lg overflow-hidden">
+                                <table class="w-full">
+                                    <thead class="bg-slate-700">
+                                        <tr>
+                                            <th class="px-4 py-3 text-left text-sm font-medium">Port</th>
+                                            <th class="px-4 py-3 text-left text-sm font-medium">Status</th>
+                                            <th class="px-4 py-3 text-left text-sm font-medium">Banner</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="scan-results-body" class="divide-y divide-slate-700">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div id="scan-error" class="mt-4 hidden bg-red-900/50 border border-red-700 rounded-lg p-4">
+                            <p id="scan-error-message" class="text-red-300"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- File System Panel -->
+            <div id="panel-filesystem" class="panel hidden p-6">
+                <div class="max-w-4xl mx-auto">
+                    <h2 class="text-3xl font-bold mb-6">Custom File System</h2>
+                    <div class="bg-slate-800 rounded-lg p-6 border border-slate-700">
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium mb-2">File Path</label>
+                            <input type="text" id="fs-path" placeholder="/path/to/file.txt" 
+                                class="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium mb-2">Content</label>
+                            <textarea id="fs-content" rows="6" placeholder="File content..."
+                                class="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-white resize-none"></textarea>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+                            <button onclick="fsCreate()" class="bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-lg transition-colors">
+                                Create File
+                            </button>
+                            <button onclick="fsWrite()" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition-colors">
+                                Write File
+                            </button>
+                            <button onclick="fsRead()" class="bg-purple-600 hover:bg-purple-700 text-white font-medium py-2 px-4 rounded-lg transition-colors">
+                                Read File
+                            </button>
+                        </div>
+                        <div id="fs-output" class="hidden mt-4">
+                            <label class="block text-sm font-medium mb-2">Output</label>
+                            <div class="bg-slate-900 border border-slate-700 rounded-lg p-4 min-h-[100px] max-h-[300px] overflow-y-auto">
+                                <pre id="fs-output-content" class="text-sm text-slate-300 whitespace-pre-wrap"></pre>
+                            </div>
+                        </div>
+                        <div id="fs-error" class="mt-4 hidden bg-red-900/50 border border-red-700 rounded-lg p-4">
+                            <p id="fs-error-message" class="text-red-300"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Process Monitor Panel -->
+            <div id="panel-process-monitor" class="panel hidden p-6">
+                <div class="max-w-6xl mx-auto">
+                    <h2 class="text-3xl font-bold mb-6">Process Monitor</h2>
+                    <div class="bg-slate-800 rounded-lg p-6 border border-slate-700">
+                        <div class="mb-4 flex items-center justify-between">
+                            <p class="text-sm text-slate-400">Auto-refreshing every 3 seconds</p>
+                            <span id="monitor-status" class="text-xs bg-green-600 px-2 py-1 rounded">● Live</span>
+                        </div>
+                        <div id="monitor-loading" class="text-center py-8">
+                            <p class="text-slate-400">Loading process data...</p>
+                        </div>
+                        <div id="monitor-content" class="hidden">
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
+                                <div class="bg-slate-900 rounded-lg p-4 border border-slate-700">
+                                    <p class="text-sm text-slate-400 mb-1">Load Average (1min)</p>
+                                    <p id="load-avg" class="text-2xl font-bold text-white">-</p>
+                                </div>
+                                <div class="bg-slate-900 rounded-lg p-4 border border-slate-700">
+                                    <p class="text-sm text-slate-400 mb-1">Memory Used</p>
+                                    <p id="mem-used" class="text-2xl font-bold text-white">-</p>
+                                </div>
+                                <div class="bg-slate-900 rounded-lg p-4 border border-slate-700">
+                                    <p class="text-sm text-slate-400 mb-1">Total Processes</p>
+                                    <p id="total-procs" class="text-2xl font-bold text-white">-</p>
+                                </div>
+                            </div>
+                            <h3 class="text-lg font-semibold mb-3">Top 10 Processes</h3>
+                            <div class="bg-slate-900 border border-slate-700 rounded-lg overflow-hidden">
+                                <table class="w-full">
+                                    <thead class="bg-slate-700">
+                                        <tr>
+                                            <th class="px-4 py-3 text-left text-sm font-medium">PID</th>
+                                            <th class="px-4 py-3 text-left text-sm font-medium">Name</th>
+                                            <th class="px-4 py-3 text-left text-sm font-medium">CPU%</th>
+                                            <th class="px-4 py-3 text-left text-sm font-medium">Memory%</th>
+                                            <th class="px-4 py-3 text-left text-sm font-medium">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="monitor-processes-body" class="divide-y divide-slate-700">
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        <div id="monitor-error" class="hidden bg-red-900/50 border border-red-700 rounded-lg p-4">
+                            <p id="monitor-error-message" class="text-red-300"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Deadlock Detector Panel -->
+            <div id="panel-deadlock" class="panel hidden p-6">
+                <div class="max-w-4xl mx-auto">
+                    <h2 class="text-3xl font-bold mb-6">Deadlock Detector</h2>
+                    <div class="bg-slate-800 rounded-lg p-6 border border-slate-700">
+                        <button onclick="runDeadlockSimulation()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-lg transition-colors mb-4">
+                            <span id="deadlock-loading" class="hidden">⏳ Running...</span>
+                            <span id="deadlock-button-text">Run Simulation</span>
+                        </button>
+                        <div id="deadlock-results" class="hidden">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                                <div class="bg-slate-900 rounded-lg p-4 border border-slate-700">
+                                    <h3 class="text-lg font-semibold mb-3">Processes</h3>
+                                    <div id="deadlock-processes" class="space-y-2"></div>
+                                </div>
+                                <div class="bg-slate-900 rounded-lg p-4 border border-slate-700">
+                                    <h3 class="text-lg font-semibold mb-3">Resources</h3>
+                                    <div id="deadlock-resources" class="space-y-2"></div>
+                                </div>
+                            </div>
+                            <div id="deadlock-detection" class="bg-slate-900 rounded-lg p-4 border border-slate-700">
+                                <h3 class="text-lg font-semibold mb-3">Detection Result</h3>
+                                <div id="deadlock-result-content"></div>
+                            </div>
+                        </div>
+                        <div id="deadlock-error" class="mt-4 hidden bg-red-900/50 border border-red-700 rounded-lg p-4">
+                            <p id="deadlock-error-message" class="text-red-300"></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
+
